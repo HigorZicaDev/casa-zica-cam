@@ -1,0 +1,35 @@
+# Casa Zica Cam | Gravador local contínuo para câmeras IP via RTSP
+[Unit]
+Description=Casa Zica Cam - Gravador local RTSP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=casa-zica-cam
+Group=casa-zica-cam
+UMask=0027
+Environment=TZ=America/Sao_Paulo
+Environment=LANG=C.UTF-8
+Environment=CASA_ZICA_CAM_DIR=/var/lib/casa-zica-cam
+LoadCredential=rtsp:/etc/casa-zica-cam.url
+ExecStart=/usr/bin/python3 -I -u /usr/local/libexec/casa-zica-cam/gravador.py run
+Restart=always
+RestartSec=15
+TimeoutStopSec=60
+
+# Isolamento e proteção do sistema
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindPaths=/var/lib/casa-zica-cam
+ReadWritePaths=/var/lib/casa-zica-cam
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target
